@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>DECISION LENS — DEMO</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: #e6e6e6;
+    color: #222;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+}
+
+.container {
+    width: 560px;
+    background: #f4f4f4;
+    border: 1px solid #bbb;
+    padding: 32px;
+}
+
+h1, h2 {
+    font-size: 22px;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+}
+
+.subtitle {
+    font-size: 12px;
+    color: #666;
+    margin-bottom: 28px;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0;
+    background: #f4f4f4;
+    color: #222;
+    border: 1px solid #999;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+button:hover {
+    background: #e0e0e0;
+}
+
+.secondary {
+    color: #555;
+    border-color: #bbb;
+}
+
+.hidden {
+    display: none;
+}
+
+.question {
+    margin-bottom: 24px;
+    line-height: 1.5;
+    white-space: pre-line;
+}
+
+.footer {
+    margin-top: 24px;
+    font-size: 11px;
+    color: #666;
+    line-height: 1.4;
+}
+
+.actions {
+    margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- HOME -->
+<div id="home">
+    <h1>DECISION LENS — DEMO</h1>
+    <div class="subtitle">
+        Corporate decision-making & organizational judgment assessment
+    </div>
+
+    <p>
+        Esta es una versión demostrativa de <strong>Decision Lens</strong>.
+        La herramienta observa patrones de criterio, lectura de contexto
+        y toma de decisiones en entornos laborales reales.
+    </p>
+
+    <p>
+        No existen respuestas correctas o incorrectas.
+        El sistema observa consistencia y enfoque.
+    </p>
+
+    <button onclick="startEmployee()">EMPLOYEE LENS — DEMO</button>
+    <button onclick="startCorporate()">CORPORATE INTERVIEW LENS — DEMO</button>
+</div>
+
+<!-- QUESTIONS -->
+<div id="questions" class="hidden">
+    <div class="question" id="questionText"></div>
+
+    <button onclick="answer('control')">Seguir el marco establecido</button>
+    <button onclick="answer('equilibrio')">Evaluar contexto y balancear</button>
+    <button onclick="answer('flexibilidad')">Adaptarse a la situación</button>
+</div>
+
+<!-- RESULTS -->
+<div id="results" class="hidden"></div>
+
+</div>
+
+<script>
+/* ---------- DATA ---------- */
+
+const employeeQuestions = [
+"Detectás una excepción menor a una política interna.",
+"Un compañero te pide flexibilidad fuera del proceso.",
+"Un método informal funciona mejor que el oficial.",
+"Un control ralentiza el trabajo del equipo.",
+"Un error no genera impacto inmediato.",
+"Una regla se aplica de forma desigual."
+];
+
+const corporateQuestions = [
+"Un proceso cumple normas pero genera fricción constante.",
+"Un equipo alcanza resultados con prácticas no documentadas.",
+"Un líder prioriza velocidad sobre validación.",
+"Un conflicto previo condiciona una decisión actual.",
+"Una política quedó desactualizada.",
+"Una excepción podría sentar precedente."
+];
+
+let currentQuestions = [];
+let index = 0;
+
+let score = {
+    control: 0,
+    equilibrio: 0,
+    flexibilidad: 0
+};
+
+/* ---------- NAV ---------- */
+
+function goTo(screen) {
+    document.getElementById("home").classList.add("hidden");
+    document.getElementById("questions").classList.add("hidden");
+    document.getElementById("results").classList.add("hidden");
+
+    document.getElementById(screen).classList.remove("hidden");
+}
+
+/* ---------- FLOW ---------- */
+
+function startEmployee() {
+    currentQuestions = employeeQuestions;
+    reset();
+}
+
+function startCorporate() {
+    currentQuestions = corporateQuestions;
+    reset();
+}
+
+function reset() {
+    index = 0;
+    score = { control: 0, equilibrio: 0, flexibilidad: 0 };
+    goTo("questions");
+    showQuestion();
+}
+
+function showQuestion() {
+    document.getElementById("questionText").innerText =
+        `Decision ${index + 1} / ${currentQuestions.length}\n\n${currentQuestions[index]}`;
+}
+
+function answer(type) {
+    score[type]++;
+    index++;
+
+    if (index < currentQuestions.length) {
+        showQuestion();
+    } else {
+        buildResults();
+        goTo("results");
+    }
+}
+
+/* ---------- RESULTS ---------- */
+
+function buildResults() {
+    const total = currentQuestions.length;
+
+    const c = Math.round((score.control / total) * 100);
+    const e = Math.round((score.equilibrio / total) * 100);
+    const f = Math.round((score.flexibilidad / total) * 100);
+
+    document.getElementById("results").innerHTML = `
+        <h2>OBSERVED DECISION PATTERN</h2>
+
+        <strong>Distribución preliminar</strong><br>
+        • Alineación a estructura: ${c}%<br>
+        • Lectura contextual: ${e}%<br>
+        • Adaptación práctica: ${f}%<br><br>
+
+        <strong>Lectura general</strong><br>
+        El patrón observado ofrece una señal inicial sobre cómo la persona
+        evaluada interpreta reglas, contexto y márgenes de acción dentro
+        de escenarios laborales habituales.<br><br>
+
+        <strong>Nota institucional</strong><br>
+        Este resultado corresponde a una demostración conceptual.
+        No constituye una evaluación completa ni reemplaza instancias
+        formales de análisis organizacional.<br><br>
+
+        <div class="actions">
+            <button class="secondary" onclick="location.reload()">Restart Demo</button>
+        </div>
+
+        <div class="footer">
+            Decision Lens — Demo version · Conceptual assessment tool
+        </div>
+    `;
+}
+</script>
+
+</body>
+</html>
+
